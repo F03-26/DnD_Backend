@@ -108,12 +108,18 @@ module.exports = (sequelize, DataTypes) => {
     temporal_hit_points: DataTypes.INTEGER,
     hit_dice_used: DataTypes.INTEGER,
     backstory: DataTypes.TEXT,
+    appearance: DataTypes.TEXT,
     personality: DataTypes.TEXT,
     copper_pieces: DataTypes.INTEGER,
     silver_pieces: DataTypes.INTEGER,
     electrum_pieces: DataTypes.INTEGER,
     gold_pieces: DataTypes.INTEGER,
     platinum_pieces: DataTypes.INTEGER,
+    image_key: {type: DataTypes.STRING, allowNull: true},
+    image_url: {type: DataTypes.VIRTUAL, get(){
+      const key = this.getDataValue('image_key');
+      return key ? `${process.env.S3_PUBLIC_URL}/${key}` : null;
+    }},
     notes: DataTypes.TEXT
   }, {
     sequelize,

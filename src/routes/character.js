@@ -1,13 +1,25 @@
 const express = require("express");
 const router = new express.Router();
 const { Op } = require('sequelize');
+const upload = require('../middlewares/uploadCharacterImage.js');
+const { uploadCharacterImage, deleteImage } = require('../services/imageStorage.js');
 
-router.post('/', async(req, res) => {
+router.post('/', upload.single('image'), async(req, res) => {
+    let imageKey;
     try{
-        const character = await req.orm.Character.create(req.body);
+        const data = JSON.parse(req.body.character);
+        if(req.file){
+            imageKey = await uploadCharacterImage(req.file.buffer);
+        }
+        const character = await req.orm.Character.create({
+            ...data,
+            image_key: imageKey,
+            uid: req.user.id        
+        });
         return res.status(201).json(character)
     }
     catch(error){
+        await deleteImage(imageKey);
         console.log(error.message);
         return res.status(400).json({error: error.message});
     }
@@ -15,47 +27,7 @@ router.post('/', async(req, res) => {
 
 router.get('/', async(req, res) => {
     try{
-        const characters = await req.orm.Character.findAll({
-            include: [{
-                model: req.orm.Armor,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Weapons,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Feat,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Language,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Gear,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Spell,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Tool,
-                through: {attributes: []},
-            },
-            {
-                model: req.orm.Trait,
-                through: {attributes: []},
-            }]
-        });
-        
-        if(characters != []){
-            return res.status(200).json(characters);
-        }
-        else{
-            return res.status(404).json({error: "Characters not found"});
-        }
+        const characters = await req.orm.Character.findAll();
     }
     catch(error){
         console.log(error.message);
@@ -161,6 +133,29 @@ router.get('/user/:id', async(req, res) => {
         }
         else{
             return res.status(404).json({error: "Characters not found"});
+        }
+    }
+    catch(error){
+        console.log(error.message);
+        return res.status(400).json({error: error.message});
+    }
+});
+
+router.patch('/:id/image', upload.single('image'), async(req, res) => {
+    try{
+        const character = await req.orm.Character.findByPk(req.params.id);
+        if(!character){
+            return res.status(404).json({error: 'character not found'});
+        }
+        if(req.file){
+            const oldImageKey = character.image_key;
+            const imageKey = await uploadCharacterImage(req.file.buffer);
+            await character.update({image_key: imageKey});
+            await deleteImage(oldImageKey);
+            return res.status(200).json(character);          
+        }
+        else{
+            return res.status(400).json({error: 'No image file provided'});
         }
     }
     catch(error){
