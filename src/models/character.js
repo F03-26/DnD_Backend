@@ -77,6 +77,10 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsToMany(models.Spell, {through: models.CharacterSpell, foreignKey: 'character_id', otherKey: 'spell_id'});
       this.belongsToMany(models.Trait, {through: models.CharacterTrait, foreignKey: 'character_id', otherKey: 'trait_id'});
       this.belongsToMany(models.Language, {through: models.CharacterLanguage, foreignKey: 'character_id', otherKey: 'language_id'});
+      this.belongsToMany(models.Campaigns, {through: models.CampaignCharacters, foreignKey: 'character_id', otherKey: 'campaign_id'});
+
+      this.hasMany(models.SessionLogs, 
+        {foreignKey: 'character_id'});
     }
   }
   Character.init({
