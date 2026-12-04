@@ -43,6 +43,10 @@ const authentication = require("./routes/authentication.js");
 const users = require("./routes/users.js");
 const ai_agent = require("./routes/ai-agent.js");
 
+const campaigns = require("./routes/campaigns.js");
+const campaignmembers = require("./routes/campaignmembers.js");
+const campaigncharacters = require("./routes/campaigncharacters.js");
+
 const { expressjwt: jwtMiddleware } = require("express-jwt");
 const dotenv = require("dotenv");
 dotenv.config();
@@ -50,6 +54,8 @@ dotenv.config();
 //====================================================================================
 
 const router = new express.Router();
+
+router.use(authentication);
 
 router.use('/ability_scores', requireAuth, ability_score);
 router.use('/classes', requireAuth, class_);
@@ -89,9 +95,11 @@ router.use('/backgroundsgear', requireAuth, backgroundsgear);
 router.use('/backgroundscoins', requireAuth, backgroundscoin);
 router.use('/backgroundstools', requireAuth, backgroundstool);
 
-router.use(authentication);
-
 router.use("/users", requireAuth, users);
 router.use("/ai-agent", requireAuth, ai_agent);
+
+router.use("/campaigns", requireAuth, campaigns);
+router.use("/campaignmembers", requireAuth, campaignmembers);
+router.use("/campaigncharacters", requireAuth, campaigncharacters);
 
 module.exports = router;
