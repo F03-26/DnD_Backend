@@ -1,6 +1,7 @@
 const express = require('express');
 const morgan = require('morgan');
 const cors = require('cors');
+const multer = require('multer');
 const router = require('./router.js');
 const orm = require('./models');
 const dotenv = require('dotenv');
@@ -24,6 +25,17 @@ app.use((req, res, next) => {
 });
 
 app.use(router);
+
+app.use((err, req, res, next) => {
+    if(err instanceof multer.MulterError){
+        const message = err.code === 'LIMIT_FILE_SIZE' ? 'File size exceeds the limit of 5MB.' : err.message;
+        return res.status(400).json({ error: message });
+    }
+    if(err){
+        return res.status(400).json({ error: err.message || 'An unexpected error occurred.' });
+    }
+    next();
+});
 
 app.use((err, req, res, next) => {
     res.status(404).send('ruta no encontrada');
