@@ -3,7 +3,8 @@ name: Backend Deploy
 on:
   push:
     branches: [main]
-    paths: ['/**', 'deploy.sh']
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
     inputs:
       ref:
