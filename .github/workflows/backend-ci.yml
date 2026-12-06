@@ -44,6 +44,15 @@ jobs:
           node-version: lts/*
           cache: pnpm
 
+      - name: Diagnóstico pnpm
+        run: |
+          pwd
+          ls -la
+          pnpm -v
+          pnpm config get store-dir
+          pnpm root
+          env | grep -i -E "pnpm|npm_config" || true
+
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint --if-present
       - run: pnpm exec sequelize-cli db:migrate --env test
