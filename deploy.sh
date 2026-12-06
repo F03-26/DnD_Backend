@@ -2,11 +2,13 @@ set -euo pipefail
 
 REF="${1:-origin/main}"
 APP_DIR="$HOME/DnD_Backend"
-BACKEND_DIR="$/"
 PORT="${PORT:-3000}"
 
 export NVM_DIR="$HOME/.nvm"
 . "$NVM_DIR/nvm.sh"
+
+export PNPM_HOME="$HOME/.local/share/pnpm"
+export PATH="$PNPM_HOME:$PATH"
 
 cd "$APP_DIR"
 PREV=$(git rev-parse HEAD)
@@ -16,13 +18,13 @@ git fetch --all --prune
 git reset --hard "$REF"
 echo "==> Desplegando: $(git rev-parse --short HEAD)"
 
-cd "$BACKEND_DIR"
-npm ci
-npx sequelize-cli db:migrate --env production
+cd "$APP_DIR"
+pnpm install --frozen-lockfile
+pnpm exec sequelize-cli db:migrate --env production
 
 pm2 describe dnd-api >/dev/null 2>&1 \
   && pm2 restart dnd-api --update-env \
-  || pm2 start server.js --name dnd-api --max-memory-restart 600M
+  || pm2 start src/index.js --name dnd-api --max-memory-restart 600M
 pm2 save
 
 for i in {1..15}; do

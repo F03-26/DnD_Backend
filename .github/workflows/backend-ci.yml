@@ -2,15 +2,11 @@ name: Backend CI
 
 on:
   pull_request:
-    paths: ['/**']
   workflow_call:
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: /
 
     services:
       postgres:
@@ -31,20 +27,30 @@ jobs:
       DB_HOST: localhost
       DB_PORT: 5432
       DB_NAME: dnd_test
-      DB_USER: test
+      DB_USERNAME: test
       DB_PASSWORD: test
       JWT_SECRET: secreto-solo-para-ci
 
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache: pnpm
 
-      - run: npm ci
-      - run: npm run lint --if-present
-      - run: npx sequelize-cli db:migrate --env test
-      - run: npm test --if-present
+      - name: Diagnóstico pnpm
+        run: |
+          pwd
+          ls -la
+          pnpm -v
+          pnpm config get store-dir
+          pnpm root
+          env | grep -i -E "pnpm|npm_config" || true
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run --if-present lint
+      - run: pnpm exec sequelize-cli db:migrate --env test
+      - run: pnpm run --if-present test
