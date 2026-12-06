@@ -1,6 +1,8 @@
 const express = require('express');
 const requireAuth = require('./middlewares/requireAuth.js');
 
+const health = require('./routes/health.js');
+
 const ability_score = require('./routes/ability_scores.js');
 const class_ = require("./routes/classes.js");
 const tool = require("./routes/tools.js");
@@ -54,6 +56,8 @@ dotenv.config();
 //====================================================================================
 
 const router = new express.Router();
+
+router.use('/health', health);
 
 router.use(authentication);
 
