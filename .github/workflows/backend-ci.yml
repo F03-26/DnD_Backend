@@ -41,10 +41,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: /package-lock.json
+          cache: pnpm
+          cache-dependency-path: /pnpm-lock.json
 
-      - run: npm ci
-      - run: npm run lint --if-present
-      - run: npx sequelize-cli db:migrate --env test
-      - run: npm test --if-present
+      - run: pnpm ci
+      - run: pnpm run lint --if-present
+      - run: pnpm sequelize-cli db:migrate --env test
+      - run: pnpm test --if-present
