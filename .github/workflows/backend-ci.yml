@@ -51,6 +51,6 @@ jobs:
           env | grep -i -E "pnpm|npm_config" || true
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run lint --if-present lint
+      - run: pnpm run --if-present lint
       - run: pnpm exec sequelize-cli db:migrate --env test
-      - run: pnpm test --if-present test
+      - run: pnpm run --if-present test
