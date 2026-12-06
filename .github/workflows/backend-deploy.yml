@@ -41,7 +41,7 @@ jobs:
             --instance-ids "${{ vars.EC2_INSTANCE_ID }}" \
             --document-name "AWS-RunShellScript" \
             --comment "Deploy ${REF}" \
-            --parameters "commands=[\"sudo -u ubuntu bash /home/ubuntu/tu-repo/deploy.sh ${REF}\"]" \
+            --parameters "commands=[\"sudo -u ubuntu bash /home/ubuntu/DnD_Backend/deploy.sh ${REF}\"]" \
             --timeout-seconds 600 \
             --query "Command.CommandId" --output text)
 
