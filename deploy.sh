@@ -7,6 +7,9 @@ PORT="${PORT:-3000}"
 export NVM_DIR="$HOME/.nvm"
 . "$NVM_DIR/nvm.sh"
 
+export PNPM_HOME="$HOME/.local/share/pnpm"
+export PATH="$PNPM_HOME:$PATH"
+
 cd "$APP_DIR"
 PREV=$(git rev-parse HEAD)
 echo "==> Versión actual: $PREV"
@@ -16,8 +19,8 @@ git reset --hard "$REF"
 echo "==> Desplegando: $(git rev-parse --short HEAD)"
 
 cd "$APP_DIR"
-npm ci
-npx sequelize-cli db:migrate --env production
+pnpm install --frozen-lockfile
+pnpm exec sequelize-cli db:migrate --env production
 
 pm2 describe dnd-api >/dev/null 2>&1 \
   && pm2 restart dnd-api --update-env \
