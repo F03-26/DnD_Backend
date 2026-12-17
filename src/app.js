@@ -45,18 +45,4 @@ app.get('/', (req, res) => {
     res.send('API Funcionando');
 });
 
-/*
-app.listen(PORT, () => {
-    console.log(`Iniciando app. Escuchando en el puerto ${PORT}.`);
-}).on('error', (err) => {
-    if(err.code === 'EADDRINUSE'){
-        console.error(`Port ${PORT} is already in use.`);
-        process.exit(1);
-    }
-    else{
-        throw err;
-    } 
-});
-*/
-
 module.exports = app

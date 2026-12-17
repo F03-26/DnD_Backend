@@ -22,6 +22,16 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'campaign_id'
       });
 
+      this.hasMany(models.CampaignMembers, {
+        foreignKey: 'campaign_id',
+        as: 'members'
+      });
+
+      this.hasMany(models.CampaignCharacters, {
+        foreignKey: 'campaign_id',
+        as: 'characters'
+      });
+
       this.belongsToMany(models.User, {through: models.CampaignMembers, foreignKey: 'campaign_id', otherKey: 'user_id'})
       this.belongsToMany(models.Character, {through: models.CampaignCharacters, foreignKey: 'campaign_id', otherKey: 'character_id'})
     }
