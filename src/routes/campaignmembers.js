@@ -4,18 +4,28 @@ const { Op, where } = require('sequelize');
 
 
 async function joinCampaign(req, res, role) {
-    const { campaign_id, user_id } = req.body;
-    const campaign = await req.orm.CampaignMembers.findOne({
+    const { code, user_id } = req.body;
+
+    const campaign = await req.orm.Campaigns.findOne({
         where: {
-            campaign_id,
+            inviteCode: code
+        }
+    });
+    if (!campaign) {
+        return res.status(404).json({ error: "Invalid invite code" });
+    }
+
+    const campaignMember = await req.orm.CampaignMembers.findOne({
+        where: {
+            campaign_id: campaign.id,
             user_id
         }
     });
-    if (campaign) {
+    if (campaignMember) {
         return res.status(400).json({ error: "You are already a member of this campaign" });
 
     }
-    const newCampaignMember = await req.orm.CampaignMembers.create({campaign_id, user_id, role, joinedAt: new Date()});
+    const newCampaignMember = await req.orm.CampaignMembers.create({campaign_id: campaign.id, user_id, role, joinedAt: new Date()});
     return res.status(200).json({
         message: "You have joined the campaign",
         newCampaignMember

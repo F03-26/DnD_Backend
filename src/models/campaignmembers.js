@@ -19,8 +19,8 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   CampaignMembers.init({
-    campaignId: DataTypes.INTEGER,
-    userId: DataTypes.INTEGER,
+    campaign_id: DataTypes.INTEGER,
+    user_id: DataTypes.INTEGER,
     role: DataTypes.ENUM('dm', 'player', 'co_dm', 'spectator'),
     joinedAt: DataTypes.DATE
   }, {

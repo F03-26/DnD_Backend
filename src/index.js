@@ -1,17 +1,16 @@
+const dotenv = require('dotenv');
+dotenv.config();
+
 const app = require('./app');
 const db = require('./models');
-const dotenv = require('dotenv');
-// const socketSetup = require('./socket')
 const http = require('http');
+const { initSockets } = require('./sockets');
 
-dotenv.config();
-/* eslint-disable no-undef */
+
 const PORT = process.env.PORT || 3000;
-/* eslint-enable no-undef */
 
 const server = http.createServer(app);
-
-// const io = socketSetup(server);
+initSockets(server, db);
 
 
 server.listen(PORT, () => {

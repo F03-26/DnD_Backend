@@ -17,7 +17,7 @@ router.post('/signup', async(req, res) => {
     });
 
     if(user){
-        res.status(400).json({error: `The user by email '${authInfo.email}' already exists.`});
+        res.status(400).json({message: `The user already exists.`});
         return;
     }
     
@@ -30,20 +30,20 @@ router.post('/signup', async(req, res) => {
             password: hashPassword,
             email: authInfo.email,
             role: authInfo.role
-        })
+        });
+
+        res.status(201).json({
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role
+        });
     }
     catch(error){
         console.log(error.message);
-        res.status(400).json({error: error.message});
+        res.status(400).json({message: error.message});
         return;
     }
-
-    res.status(201).json({
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role
-    });
 });
 
 // Inicio de Sesión
